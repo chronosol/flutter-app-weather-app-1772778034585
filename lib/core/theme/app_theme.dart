@@ -1,31 +1,61 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static final Color _primarySeedColor = Colors.blueAccent;
+  static final Color _primaryColor = Colors.blueAccent.shade700;
+  static final Color _secondaryColor = Colors.lightBlue.shade300;
 
   static final ColorScheme _lightColorScheme = ColorScheme.fromSeed(
-    seedColor: _primarySeedColor,
+    seedColor: _primaryColor,
     brightness: Brightness.light,
+    primary: _primaryColor,
+    onPrimary: Colors.white,
+    secondary: _secondaryColor,
+    onSecondary: Colors.white,
+    surface: Colors.white,
+    onSurface: Colors.black87,
+    error: Colors.red,
+    onError: Colors.white,
   );
 
   static final ColorScheme _darkColorScheme = ColorScheme.fromSeed(
-    seedColor: _primarySeedColor,
+    seedColor: _primaryColor,
     brightness: Brightness.dark,
+    primary: _primaryColor,
+    onPrimary: Colors.white,
+    secondary: _secondaryColor,
+    onSecondary: Colors.white,
+    surface: Colors.grey.shade900,
+    onSurface: Colors.white70,
+    error: Colors.redAccent,
+    onError: Colors.black,
   );
 
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     colorScheme: _lightColorScheme,
     appBarTheme: AppBarTheme(
-      backgroundColor: _lightColorScheme.primaryContainer,
-      foregroundColor: _lightColorScheme.onPrimaryContainer,
-      centerTitle: true,
+      backgroundColor: _lightColorScheme.primary,
+      foregroundColor: _lightColorScheme.onPrimary,
       elevation: 0,
+      centerTitle: true,
+      titleTextStyle: TextStyle(
+        color: _lightColorScheme.onPrimary,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+      ),
     ),
     cardTheme: CardThemeData(
-      color: _lightColorScheme.surfaceContainerHigh,
+      color: _lightColorScheme.surfaceContainerHighest,
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _lightColorScheme.primary,
+        foregroundColor: _lightColorScheme.onPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      ),
     ),
     textTheme: _buildTextTheme(_lightColorScheme),
   );
@@ -34,15 +64,28 @@ class AppTheme {
     useMaterial3: true,
     colorScheme: _darkColorScheme,
     appBarTheme: AppBarTheme(
-      backgroundColor: _darkColorScheme.primaryContainer,
-      foregroundColor: _darkColorScheme.onPrimaryContainer,
-      centerTitle: true,
+      backgroundColor: _darkColorScheme.primary,
+      foregroundColor: _darkColorScheme.onPrimary,
       elevation: 0,
+      centerTitle: true,
+      titleTextStyle: TextStyle(
+        color: _darkColorScheme.onPrimary,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+      ),
     ),
     cardTheme: CardThemeData(
-      color: _darkColorScheme.surfaceContainerHigh,
+      color: _darkColorScheme.surfaceContainerHighest,
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _darkColorScheme.primary,
+        foregroundColor: _darkColorScheme.onPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      ),
     ),
     textTheme: _buildTextTheme(_darkColorScheme),
   );

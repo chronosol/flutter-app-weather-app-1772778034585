@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:weather_app/core/constants/app_constants.dart';
@@ -9,6 +8,10 @@ class ForecastDayCard extends StatelessWidget {
 
   const ForecastDayCard({super.key, required this.forecastDay});
 
+  String _getWeatherIconUrl(String iconCode) {
+    return 'https://openweathermap.org/img/wn/$iconCode@2x.png';
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -17,7 +20,7 @@ class ForecastDayCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        padding: const EdgeInsets.all(AppConstants.spacingMedium),
         child: Row(
           children: [
             Expanded(
@@ -29,18 +32,17 @@ class ForecastDayCard extends StatelessWidget {
             ),
             Expanded(
               flex: 1,
-              child: CachedNetworkImage(
-                imageUrl: '${AppConstants.weatherIconBaseUrl}${forecastDay.iconCode}@2x.png',
+              child: Image.network(
+                _getWeatherIconUrl(forecastDay.condition.icon),
                 width: 40,
                 height: 40,
-                placeholder: (context, url) => const SizedBox(width: 40, height: 40, child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
-                errorWidget: (context, url, error) => Icon(Icons.error, color: colorScheme.error, size: 40),
+                errorBuilder: (context, error, stackTrace) => const Icon(Icons.cloud_off, size: 40),
               ),
             ),
             Expanded(
               flex: 3,
               child: Text(
-                forecastDay.condition,
+                forecastDay.condition.description,
                 style: textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
@@ -49,8 +51,8 @@ class ForecastDayCard extends StatelessWidget {
               flex: 2,
               child: Text(
                 '${forecastDay.maxTemperature.round()}° / ${forecastDay.minTemperature.round()}°',
-                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                textAlign: TextAlign.right,
+                style: textTheme.titleMedium?.copyWith(color: colorScheme.primary),
+                textAlign: TextAlign.end,
               ),
             ),
           ],

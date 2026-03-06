@@ -1,5 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:weather_app/core/constants/app_constants.dart';
 import 'package:weather_app/features/weather/domain/entities/weather.dart';
 
@@ -7,6 +7,10 @@ class CurrentWeatherCard extends StatelessWidget {
   final Weather weather;
 
   const CurrentWeatherCard({super.key, required this.weather});
+
+  String _getWeatherIconUrl(String iconCode) {
+    return 'https://openweathermap.org/img/wn/$iconCode@2x.png';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,67 +20,49 @@ class CurrentWeatherCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(AppConstants.spacingLarge),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               weather.city,
-              style: textTheme.headlineMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-              ),
+              style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
+            Text(
+              DateFormat('EEEE, MMMM d, yyyy').format(weather.timestamp),
+              style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppConstants.spacingMedium),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CachedNetworkImage(
-                  imageUrl: '${AppConstants.weatherIconBaseUrl}${weather.iconCode}@2x.png',
+                Image.network(
+                  _getWeatherIconUrl(weather.condition.icon),
                   width: 80,
                   height: 80,
-                  placeholder: (context, url) => const CircularProgressIndicator.adaptive(),
-                  errorWidget: (context, url, error) => Icon(Icons.error, color: colorScheme.error),
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.cloud_off, size: 80),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppConstants.spacingSmall),
                 Text(
                   '${weather.temperature.round()}°C',
-                  style: textTheme.displayLarge?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
             Text(
-              weather.condition.toUpperCase(),
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              weather.condition.description.toUpperCase(),
+              style: textTheme.titleMedium?.copyWith(color: colorScheme.primary),
             ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+            const SizedBox(height: AppConstants.spacingMedium),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppConstants.spacingMedium,
+              runSpacing: AppConstants.spacingSmall,
               children: [
-                _buildDetailItem(
-                  context,
-                  Icons.thermostat_outlined,
-                  'Feels like',
-                  '${weather.feelsLike.round()}°C',
-                ),
-                _buildDetailItem(
-                  context,
-                  Icons.water_drop_outlined,
-                  'Humidity',
-                  '${weather.humidity}%',
-                ),
-                _buildDetailItem(
-                  context,
-                  Icons.wind_power_outlined,
-                  'Wind',
-                  '${weather.windSpeed.round()} m/s',
-                ),
+                _buildWeatherDetail(context, 'Feels like', '${weather.feelsLike.round()}°C'),
+                _buildWeatherDetail(context, 'Min Temp', '${weather.minTemperature.round()}°C'),
+                _buildWeatherDetail(context, 'Max Temp', '${weather.maxTemperature.round()}°C'),
+                _buildWeatherDetail(context, 'Humidity', '${weather.humidity}%'),
+                _buildWeatherDetail(context, 'Wind', '${weather.windSpeed.round()} m/s'),
               ],
             ),
           ],
@@ -85,15 +71,13 @@ class CurrentWeatherCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailItem(BuildContext context, IconData icon, String label, String value) {
+  Widget _buildWeatherDetail(BuildContext context, String label, String value) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     return Column(
       children: [
-        Icon(icon, size: 24, color: colorScheme.onSurfaceVariant),
-        const SizedBox(height: 4),
         Text(label, style: textTheme.labelMedium?.copyWith(color: colorScheme.onSurfaceVariant)),
-        Text(value, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+        Text(value, style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold)),
       ],
     );
   }

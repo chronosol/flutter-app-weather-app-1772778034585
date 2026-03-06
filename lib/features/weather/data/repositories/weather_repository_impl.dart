@@ -1,67 +1,65 @@
-import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:weather_app/core/constants/app_constants.dart';
 import 'package:weather_app/features/weather/data/models/weather_model.dart';
 import 'package:weather_app/features/weather/domain/entities/weather.dart';
 import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart';
 
 class WeatherRepositoryImpl implements WeatherRepository {
-  final Dio _dio;
+  final http.Client client;
 
-  WeatherRepositoryImpl(this._dio);
+  WeatherRepositoryImpl({required this.client});
+
+  static const String _baseUrl = 'https://api.openweathermap.org/data/2.5';
 
   @override
-  Future<WeatherForecast> getWeatherForecast(String city) async {
-    try {
-      final response = await _dio.get(
-        '${AppConstants.weatherApiBaseUrl}/onecall',
-        queryParameters: {
-          'q': city,
-          'appid': AppConstants.weatherApiKey,
-          'units': 'metric',
-          'exclude': 'minutely,hourly,alerts',
-          'lat': _getCityLat(city),
-          'lon': _getCityLon(city),
-        },
-      );
+  Future<Weather> getCurrentWeather(String city) async {
+    final response = await client.get(
+      Uri.parse('$_baseUrl/weather?q=$city&appid=${AppConstants.apiKey}&units=metric'),
+    );
 
-      if (response.statusCode == 200) {
-        return WeatherForecastModel.fromJson(response.data as Map<String, dynamic>, city);
-      } else {
-        throw Exception('Failed to load weather: ${response.statusCode}');
+    if (response.statusCode == 200) {
+      return WeatherModel.fromMap(json.decode(response.body) as Map<String, dynamic>);
+    } else if (response.statusCode == 404) {
+      throw Exception('City not found');
+    } else {
+      throw Exception('Failed to load current weather: ${response.statusCode}');
+    }
+  }
+
+  @override
+  Future<List<ForecastDay>> getForecast(String city) async {
+    final response = await client.get(
+      Uri.parse('$_baseUrl/forecast?q=$city&appid=${AppConstants.apiKey}&units=metric'),
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> data = json.decode(response.body) as Map<String, dynamic>;
+      final List<dynamic> forecastList = data['list'] as List<dynamic>;
+
+      // Filter for one entry per day (e.g., noon forecast)
+      final Map<String, ForecastDayModel> dailyForecasts = {};
+      for (var item in forecastList) {
+        final forecast = ForecastDayModel.fromMap(item as Map<String, dynamic>);
+        final dateKey = '${forecast.date.year}-${forecast.date.month}-${forecast.date.day}';
+        if (!dailyForecasts.containsKey(dateKey)) {
+          dailyForecasts[dateKey] = forecast;
+        } else {
+          // Update min/max if a later entry has more extreme temps for the day
+          final existing = dailyForecasts[dateKey]!;
+          dailyForecasts[dateKey] = ForecastDayModel(
+            date: existing.date,
+            minTemperature: existing.minTemperature < forecast.minTemperature ? existing.minTemperature : forecast.minTemperature,
+            maxTemperature: existing.maxTemperature > forecast.maxTemperature ? existing.maxTemperature : forecast.maxTemperature,
+            condition: existing.condition, // Keep the first condition for simplicity
+          );
+        }
       }
-    } on DioException catch (e) {
-      throw Exception('Network error: ${e.message}');
-    } catch (e) {
-      throw Exception('Unknown error: $e');
-    }
-  }
-
-  // Simple hardcoded lat/lon for common cities for demonstration
-  // In a real app, you'd use a geocoding API.
-  double _getCityLat(String city) {
-    switch (city.toLowerCase()) {
-      case 'london': return 51.5074;
-      case 'new york': return 40.7128;
-      case 'paris': return 48.8566;
-      case 'tokyo': return 35.6895;
-      default: return 0.0; // Fallback, might lead to API error
-    }
-  }
-
-  double _getCityLon(String city) {
-    switch (city.toLowerCase()) {
-      case 'london': return -0.1278;
-      case 'new york': return -74.0060;
-      case 'paris': return 2.3522;
-      case 'tokyo': return 139.6917;
-      default: return 0.0; // Fallback
+      return dailyForecasts.values.toList().sublist(0, 5); // Get next 5 days
+    } else if (response.statusCode == 404) {
+      throw Exception('City not found');
+    } else {
+      throw Exception('Failed to load forecast: ${response.statusCode}');
     }
   }
 }
-
-final dioProvider = Provider<Dio>((ref) => Dio());
-
-final weatherRepositoryProvider = Provider<WeatherRepository>((ref) {
-  return WeatherRepositoryImpl(ref.read(dioProvider));
-});

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/material.h';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weather_app/features/weather/presentation/screens/home_screen.dart';
+
+enum AppRoute {
+  home,
+}
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -16,11 +19,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('Error')),
-      body: Center(child: Text('Error: ${state.error}')),
+      body: Center(child: Text(state.error.toString())),
     ),
   );
 });
-
-enum AppRoute {
-  home,
-}

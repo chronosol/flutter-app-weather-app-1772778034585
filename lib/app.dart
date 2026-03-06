@@ -14,7 +14,7 @@ class MyApp extends ConsumerWidget {
       title: 'Weather App',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.system, // Follow system theme
       routerConfig: router,
       debugShowCheckedModeBanner: false,
     );
